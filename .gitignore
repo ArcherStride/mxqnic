@@ -1,0 +1,32 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# 不提交行情数据、运行库、虚拟环境和本机密钥。
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Local runtime and market data
+quantlab_runtime/
+/data/
+raw/
+
+# Scratch
+.tmp_*
+.recovered_ui/
+.recovered_ui_v2/
+.recovered_ui_v3/
+.DS_Store
+*.local
+
+# IDE
+.vscode/
+.idea/

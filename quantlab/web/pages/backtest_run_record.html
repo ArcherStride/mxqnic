@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QuantLab · 运行记录</title>
+  <link rel="stylesheet" href="/assets/app.css?v=20261002tradesort">
+</head>
+<body>
+<div class="shell">
+  <aside><h1>QuantLab</h1></aside>
+  <main class="main">
+    <nav><a href="/backtests/runs">← 结果档案</a></nav>
+    <h2 id="title">运行记录</h2>
+    <p id="identity">加载中…</p>
+    <p id="run-note" class="run-note" hidden></p>
+    <section class="panel">
+      <h3>状态与指标</h3>
+      <div id="summary" aria-live="polite">加载中…</div>
+    </section>
+    <section class="panel run-timing">
+      <div class="equity-head">
+        <h3>模块耗时</h3>
+        <p class="muted" id="timing-total">总耗时：—</p>
+      </div>
+      <div class="timing-strip">
+        <div id="step-timing" class="timing-row"></div>
+        <div id="resource-summary" class="timing-row" aria-label="运算资源"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="equity-head">
+        <h3>权益曲线</h3>
+        <div id="equity-legend" class="equity-legend" hidden></div>
+      </div>
+      <div id="equity-chart" class="equity-chart" role="img" aria-label="组合权益与基准曲线"></div>
+    </section>
+    <section class="panel">
+      <div class="equity-head">
+        <h3>按流通市值分层</h3>
+        <div id="cap-equity-legend" class="equity-legend" hidden></div>
+      </div>
+      <p class="muted">每个交易日按流通市值分成五档，档内用同一套分数做同样的 Top N。旧运行没有这项。</p>
+      <div id="cap-equity-chart" class="equity-chart segment-chart" role="img" aria-label="流通市值分层权益曲线"></div>
+      <div id="cap-equity-table"></div>
+    </section>
+    <section class="panel">
+      <div class="equity-head">
+        <h3>按换手分层</h3>
+        <div id="turn-equity-legend" class="equity-legend" hidden></div>
+      </div>
+      <p class="muted">每个交易日按换手率分成五档，档内同样 Top N。旧运行没有这项。</p>
+      <div id="turn-equity-chart" class="equity-chart segment-chart" role="img" aria-label="换手分层权益曲线"></div>
+      <div id="turn-equity-table"></div>
+    </section>
+    <section class="panel">
+      <h3>每月 Rank IC / NDCG@10</h3>
+      <p class="muted">截面排序质量，按测试月汇总后写入结果。旧运行没有这两项。</p>
+      <div id="monthly-ranking"></div>
+    </section>
+    <section class="panel">
+      <h3>年度拆解</h3>
+      <p class="muted">按自然年汇总收益与回撤。旧档案没有这项时显示 —。</p>
+      <div id="annual-summary"></div>
+    </section>
+    <div class="record-meta">
+      <section class="panel record-snapshot">
+        <h3>配置快照</h3>
+        <div id="config-snapshot" class="trace-list trace-cols"></div>
+        <p class="muted">关键配置来自不可变 BacktestRun；完整 JSON 见下方“运行配置”。</p>
+      </section>
+      <section class="panel record-trace">
+        <h3>可追溯性检查</h3>
+        <div id="traceability" class="trace-list trace-cols"></div>
+      </section>
+      <section class="panel record-folds">
+        <div id="config-folds" class="fold-row">
+          <details class="fold">
+            <summary>运行配置</summary>
+            <pre id="configuration" class="config-block"></pre>
+          </details>
+        </div>
+      </section>
+    </div>
+    <section class="panel">
+      <h3>运行目录</h3>
+      <pre id="run-directory" class="config-block">尚未生成可列出的运行产物。</pre>
+    </section>
+    <section class="panel">
+      <h3>输出文件</h3>
+      <div id="artifacts"></div>
+    </section>
+    <section class="panel">
+      <h3>运行信息</h3>
+      <button id="copy">复制配置</button>
+      <button id="retry" hidden>重新回测</button>
+      <button id="remove">删除</button>
+      <span id="message" aria-live="polite"></span>
+      <p class="muted" id="copy-rules">复制时只带入参数、因子组合和数据引用，不带入旧收益结果；回测中心打开后不会自动运行，用户确认名称后再执行。</p>
+    </section>
+  </main>
+</div>
+<script src="/assets/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/assets/backtest/run-record.js?v=20261002roundtrip"></script>
+<script src="/assets/nav.js?v=20260930nojobs"></script>
+</body>
+</html>

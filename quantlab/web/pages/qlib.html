@@ -1,0 +1,62 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuantLab · Qlib 挖因子</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20261001rd">
+  </head>
+  <body>
+    <div class="shell">
+      <aside><h1>QuantLab</h1><nav aria-label="主导航"><a href="/factors">因子研究</a></nav></aside>
+      <main>
+        <nav class="page-back" aria-label="返回路径"><a href="/factors">← 因子研究</a></nav>
+        <div class="eyebrow">Qlib</div>
+        <h2>Qlib 挖因子</h2>
+        <p>把标准行情宽表转成 Qlib 日频数据。循环由本机 GPT-OSS 120B 每次提出一个经济假设和最多 4 条公式。重复的名字或公式跳过。其余每条公式单独训练 LightGBM，验证段和测试段各自持有当天分数最高的 50 只，掉出这 50 只当天卖出，再算出年化和信息比率。测试年化高于该因子自己的基准、并且测试信息比率为正，这一条才留下。填好挖因子数量后点开始循环。保存配置不会开始。</p>
+        <div id="qlib-error" class="state error hidden"></div>
+        <section class="card">
+          <h3>数据</h3>
+          <p id="qlib-source" class="form-note">正在读取宽表…</p>
+          <p id="qlib-conversion" class="form-note">尚未转换。</p>
+          <div class="factor-form-actions">
+            <button id="qlib-convert" type="button">转换数据</button>
+          </div>
+          <p class="form-note">后复权价写入 open/high/low/close，成交量沿用 vol（手），复权因子是后复权收盘除以原始收盘。停牌日价量置空。转换时按股票和交易日并入每日指标、资金流向，这些字段可以写进因子公式。代码 000001.SZ 写成 SZ000001。</p>
+        </section>
+        <form id="qlib-plan" class="card factor-form-grid">
+          <h3>循环配置</h3>
+          <div class="factor-form-fields">
+            <label>挖因子数量<input id="qlib-loops" type="number" min="1" max="1000" value="3" required></label>
+            <label>模型
+              <select id="qlib-model">
+                <option value="gpt-oss-120b" selected>GPT-OSS 120B（本机）</option>
+              </select>
+            </label>
+            <label>训练结束<input id="qlib-train-end" type="date" value="2022-12-31" required></label>
+            <label>验证结束<input id="qlib-valid-end" type="date" value="2024-12-31" required></label>
+          </div>
+          <p class="form-note">挖因子数量是要留下的因子个数。例如填 1000，就会挖到 1000 个测试段过线的因子才停。点停止也会停。模型中断、提问失败、公式重复，或这条公式自己的测试段没有过线，都不计入这个数量。训练结束之前不参与打分。验证段在验证窗口打分。测试段在验证结束之后打分，数字留在挖因子记录里，不写进提示词。只用本机 GPT-OSS 120B。开始循环时如果 llama-server 没开，会先拉起，等它能回答再提问。正在挖的时候开始循环是灰的。停止会结束当前挖掘并关掉本机模型。继续要从下拉里选一个还没挖满数量的任务。</p>
+          <p id="qlib-mining" class="form-note">正在确认有没有挖掘在跑…</p>
+          <div class="factor-form-actions">
+            <button id="qlib-save" type="submit">保存配置</button>
+            <button id="qlib-start" type="button" class="secondary" disabled>开始循环</button>
+            <button id="qlib-stop" type="button" class="secondary" disabled>停止</button>
+          </div>
+          <div class="resume-row">
+            <label>未完成的任务
+              <select id="qlib-resume"></select>
+            </label>
+            <button id="qlib-continue" type="button" class="secondary" disabled>继续</button>
+          </div>
+        </form>
+        <p class="form-note">挖出的因子和策略成绩在 <a href="/qlib/runs">挖因子记录</a>。</p>
+      </main>
+    </div>
+    <script src="/assets/shared/fetch.js"></script>
+    <script src="/assets/qlib/page.js?v=20261001rd"></script>
+    <script src="/assets/bootstrap.js?v=20260911layout"></script>
+    <script src="/assets/nav.js?v=20260930nojobs"></script>
+  </body>
+</html>

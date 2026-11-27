@@ -1,0 +1,105 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuantLab · 因子数据</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260927factorselect">
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <h1>QuantLab</h1>
+        <nav aria-label="主导航">
+          <a href="/">研究总览</a>
+          <a href="/data">数据中心</a>
+          <a href="/kline">标准行情宽表</a>
+          <a href="/factors" aria-current="page">因子数据</a>
+          <a href="/research/factors">因子研究</a>
+          <a href="/models">模型中心</a>
+          
+          <a href="/backtests/new">回测中心</a>
+          <a href="/backtests/runs">结果档案</a>
+          <a href="/settings">设置</a>
+        </nav>
+      </aside>
+      <main class="factor-data-page">
+        <div class="eyebrow">因子数据</div>
+        <h2 id="factor-page-title">因子数据</h2>
+        <section class="card" aria-live="polite">
+          <div id="factor-error" class="state error hidden"></div>
+          <div id="factor-catalog-view">
+            <div class="data-toolbar">
+              <label>因子 <select id="factor-filter"><option value="">全部因子</option></select></label>
+              <label>名称/代码搜索 <input id="factor-name-search" type="search" placeholder="输入中文名或代码" autocomplete="off"></label>
+              <label>资产分类 <select id="factor-asset-class"><option value="">全部</option><option value="cn_a">A股</option><option value="hk">港股</option><option value="us">美股</option><option value="crypto">数字货币</option></select></label>
+              <div class="toolbar-field">
+                <span id="factor-category-label">因子分类</span>
+                <div class="multi-select" id="factor-category-filter" data-empty="未选择分类" data-all="全部分类">
+                  <button type="button" class="multi-select-toggle" aria-labelledby="factor-category-label" aria-haspopup="listbox">全部分类</button>
+                  <div class="multi-select-dropdown hidden" role="listbox">
+                    <label class="multi-select-all"><input type="checkbox" data-role="all" value="ALL" checked> 全选</label>
+                    <div class="multi-select-divider"></div>
+                  </div>
+                </div>
+              </div>
+              <label>开始日期 <input id="factor-date-from" type="date"></label>
+              <label>结束日期 <input id="factor-date-to" type="date"></label>
+              <label class="factor-page-size">每页最大显示数量
+                <select id="factor-page-size" data-factor-page-size="1" aria-label="每页最大显示数量">
+                  <option value="50" selected>50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="500">500</option>
+                </select>
+              </label>
+            </div>
+            <p id="factor-note" class="state">因子定义与已计算任务统一管理；表格 IC 列展示所选计算任务结果，未运行时显示“未诊断”。现行因子均为 A 股；行情来源是对应资产分类的标准宽表（A 股现为 data/canonical.parquet）。</p>
+            <div class="factor-catalog-actions">
+              <button id="factor-select-filtered" type="button">全选</button>
+              <button id="factor-run-selected" class="primary" type="button" disabled>运行分析</button>
+              <span id="factor-run-status" class="state"></span>
+            </div>
+            <div id="factor-table" class="factor-table" role="table" aria-label="正式因子目录"></div>
+            <div id="factor-empty" class="state hidden">没有匹配的因子。</div>
+            <div class="factor-pagination">
+              <button id="factor-page-prev" type="button">上一页</button>
+              <span id="factor-page-label">第 1 页</span>
+              <button id="factor-page-next" type="button">下一页</button>
+              <label class="factor-page-size">每页最大显示数量
+                <select data-factor-page-size="1" aria-label="每页最大显示数量">
+                  <option value="50" selected>50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="500">500</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="factor-detail-view" class="hidden">
+            <div id="factor-detail"></div>
+            <div class="factor-top-grid">
+              <div id="factor-calculation-history" class="factor-calculation-history"></div>
+              <div id="factor-summary" class="factor-summary"></div>
+            </div>
+            <div id="factor-charts" class="factor-charts"></div>
+            <p class="state factor-sample-note">样本默认取自最近一次计算周期，每页默认 10 行，可在表格下方改显示数量。动量/窗口类因子需要此前 5 个有效交易日才能计算，所以数据集最前面的 5 个交易日显示“—”属于预期，不是缺数。</p>
+            <div id="factor-sample" class="factor-table" role="table" aria-label="因子样本"></div>
+            <div id="factor-sample-pagination" class="archive-pagination"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/assets/vendor/lightweight-charts.standalone.production.js"></script>
+    <script src="/assets/table-pager.js?v=20260909pager"></script>
+    <script src="/assets/shared/dom.js"></script>
+    <script src="/assets/shared/fetch.js"></script>
+    <script src="/assets/shared/theme.js"></script>
+    <script src="/assets/shared/pager.js"></script>
+    <script src="/assets/shared/multiselect.js"></script>
+    <script src="/assets/factors/catalog.js?v=20260927factorselect"></script>
+    <script src="/assets/factors/detail.js?v=20260911factorac"></script>
+    <script src="/assets/bootstrap.js?v=20260911layout"></script>
+  <script src="/assets/nav.js?v=20260930nojobs"></script></body>
+</html>

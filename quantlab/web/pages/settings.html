@@ -1,0 +1,213 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>QuantLab · 系统设置</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260911syncat">
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <h1>QuantLab</h1>
+        <nav aria-label="主导航">
+          <a href="/">研究总览</a>
+          <a href="/data">数据中心</a>
+          <a href="/kline">标准行情宽表</a>
+          <a href="/data/factors">因子数据</a>
+          <a href="/factors">因子库</a>
+          <a href="/research/factors">因子研究</a>
+          <a href="/models">模型中心</a>
+          <a href="/backtests/new">回测中心</a>
+          <a href="/backtests/runs">结果档案</a>
+          <a href="/settings" aria-current="page">设置</a>
+        </nav>
+      </aside>
+      <main>
+        <div class="eyebrow">系统设置</div>
+        <h2>系统设置</h2>
+        <p id="app-version" class="muted">当前版本加载中…</p>
+        <p>草稿默认参数只影响新建草稿，不会改已保存草稿或历史运行。运算资源保存后对下一次「开始回测」生效，不必重启页面服务。数据扫描必须手动触发。</p>
+        <div id="settings-error" class="state error hidden"></div>
+        <section class="card">
+          <h3>路径与运行环境</h3>
+          <pre id="settings-paths" class="config-block">加载中…</pre>
+          <button id="scan" type="button">手动扫描目录</button>
+          <span id="scan-result"></span>
+        </section>
+        <section class="card">
+          <h3>Tushare API Key</h3>
+          <p class="muted">只用于下载 raw 数据；保存后不显示原文，仅显示是否已配置。</p>
+          <div class="settings-fields">
+            <label>API Key <input id="tushare-token" type="password" autocomplete="off" placeholder="粘贴 Tushare Token"></label>
+          </div>
+          <div class="settings-actions">
+            <button id="tushare-token-save" type="button">保存 API Key</button>
+            <button id="tushare-token-clear" type="button">清除</button>
+            <span id="tushare-token-status" class="state"></span>
+          </div>
+        </section>
+        <section class="card">
+          <h3>Tushare 积分</h3>
+          <p class="muted">按你在 Tushare 权限中心的积分数填写。下载限速与日总量严格按积分档执行；未配置时按最低档（120 积分：50 次/分、8000 次/天）保守限速。</p>
+          <div class="settings-fields">
+            <label>积分数
+              <input id="tushare-points" type="number" min="0" step="1" placeholder="例如 2000">
+              <span class="field-help">自由输入整数，程序映射到对应档位（120 / 2000 / 5000 / 10000 / 15000）。</span>
+            </label>
+            <label>当前生效
+              <input id="tushare-points-effective" type="text" readonly>
+              <span class="field-help" id="tushare-points-hint">加载中…</span>
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button id="tushare-points-save" type="button">保存积分</button>
+            <button id="tushare-points-clear" type="button">清除</button>
+            <span id="tushare-points-status" class="state"></span>
+          </div>
+        </section>
+        <section class="card">
+          <h3>Tushare 调用规则</h3>
+          <p class="muted">来源 <a href="https://tushare.pro/document/1?doc_id=290" target="_blank" rel="noopener">doc_id=290 积分与频次权限对应表</a>。本机下载必须遵守当前积分档的每分钟频次与单 API 日总量；触顶后停止，次日再续。</p>
+          <div class="table-wrap">
+            <table class="lan-peers" id="tushare-quota-table">
+              <thead>
+                <tr>
+                  <th>积分数</th>
+                  <th>每分钟频次</th>
+                  <th>每天总量上限</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody id="tushare-quota-tbody"></tbody>
+            </table>
+          </div>
+          <p id="tushare-quota-active" class="settings-help"></p>
+        </section>
+        <section class="card">
+          <h3>资产版本与端口</h3>
+          <p class="settings-help">本实例标明面向哪一类资产。A 股和数字货币请用两套目录、两套端口，局域网只发现同一资产。页面端口和同步端口可自行设定；保存后写入 <code>quantlab_runtime/config/instance.json</code>，需重启 QuantLab 才切换监听。</p>
+          <div class="settings-fields">
+            <label>本实例资产
+              <select id="instance-asset">
+                <option value="a_share">A股</option>
+                <option value="crypto">数字货币</option>
+              </select>
+            </label>
+            <label>页面端口 <input id="instance-port" type="number" min="1" max="65535"></label>
+            <label>局域网同步端口 <input id="instance-lan-port" type="number" min="1" max="65535"></label>
+          </div>
+          <div class="settings-actions">
+            <button id="instance-save" type="button">保存资产与端口</button>
+            <span id="instance-saved" class="state"></span>
+          </div>
+        </section>
+        <section class="card">
+          <h3>局域网</h3>
+          <p class="settings-help">三台都要监听局域网，不能只绑 127.0.0.1。页面端口和同步端口在上面自行设定；默认是 <code>0.0.0.0:8765</code> 和 UDP/TCP 8766，请在防火墙放行这两个端口。列表只显示同一资产版本的机器。程序更新仍走 GitHub：本机 push 并合并后，其他机器 <code>git pull</code> 再重启。没开 QuantLab 的机器不会出现。回测产物互相补缺（已有目录不覆盖，<code>_deleted/</code> 合并）。数据同步先对文件大小和修改时间，对端已有且相同的不下载；只推下面勾选的类别，不同步因子库 SQLite 和 <code>quantlab_runtime/factors/</code>。不要用 git 同步 <code>data/</code>、<code>quantlab_runtime/results/</code>、<code>db/</code>、<code>config/</code>。A 股实例不要和数字货币实例互相点同步。</p>
+          <div class="lan-sync-cats" role="group" aria-label="同步数据类别">
+            <label class="lan-check"><input id="lan-cat-canonical" type="checkbox" checked> 标准宽表</label>
+            <label class="lan-check"><input id="lan-cat-derived" type="checkbox" checked> 旁路因子</label>
+            <label class="lan-check"><input id="lan-cat-raw" type="checkbox" checked> 原始 raw</label>
+            <label class="lan-check"><input id="lan-cat-source_tables" type="checkbox" checked> 来源整理表</label>
+          </div>
+          <div id="lan-peers"></div>
+          <div class="lan-sync-actions">
+            <div class="lan-sync-item">
+              <button id="lan-sync-results" type="button">同步回测产物</button>
+              <div id="lan-progress-results" class="lan-sync-progress">
+                <div class="lan-sync-progress-head">
+                  <span>总进度 <strong data-role="counts">0 / 0</strong></span>
+                  <strong data-role="percent">0%</strong>
+                </div>
+                <div class="lan-sync-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span class="lan-sync-progress-fill" data-role="fill"></span>
+                </div>
+              </div>
+            </div>
+            <div class="lan-sync-item">
+              <button id="lan-sync-market" type="button">开始同步所选数据</button>
+              <div id="lan-progress-market" class="lan-sync-progress">
+                <div class="lan-sync-progress-head">
+                  <span>总进度 <strong data-role="counts">0 / 0</strong></span>
+                  <strong data-role="percent">0%</strong>
+                </div>
+                <div class="lan-sync-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span class="lan-sync-progress-fill" data-role="fill"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="lan-check">
+            <input id="lan-market-0400" type="checkbox">
+            每天 04:00 自动同步所选类别（本机当源头；错过不补跑；服务须在跑）
+          </label>
+          <p id="lan-status" class="state"></p>
+        </section>
+        <section class="card">
+          <h3>回测运算资源</h3>
+          <p class="settings-help">这些项控制折训练和分层净值的并行，不改变切折、成交或分层档位的结果。同时回测条数不在这里设置，也不读环境变量里的条数。同时读几笔行情、稳定阶段最多跑几笔，都按内存估算，不写死。16GB 内存仍然一条一条跑。本机若是 16GB 内存，不要按 CPU 核数去开分层进程。只停运算请用回测中心的「回测强行停止」，不要停整个 QuantLab。</p>
+          <div class="settings-fields">
+            <label>机器码
+              <input id="machine-id" type="text" readonly>
+              <span class="field-help">本机身份，不能改。局域网同步时不要拷贝 <code>quantlab_runtime/config/</code>（含机器码、运算设置和 Token）。拷 <code>results/</code> 时把 <code>_deleted/</code> 合并进去（不要镜像删整个 results）。任意一台删除回测后，另外两台启动或打开结果档案就会删掉同一条。</span>
+            </label>
+            <label>运行序号前缀
+              <input id="serial-prefix" type="number" min="10" max="99">
+              <span class="field-help">写入运行 ID 后四位，范围 10–99。三台不要填一样的数。机器码不能改。</span>
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button id="serial-prefix-save" type="button">保存运行序号前缀</button>
+            <span id="serial-prefix-saved" class="state"></span>
+          </div>
+          <p id="compute-hint" class="settings-help"></p>
+          <form id="compute-form">
+            <div class="settings-fields">
+              <label>定长回看折并行
+                <input id="fold-workers" type="number" min="0" max="256" placeholder="留空=自动">
+                <span class="field-help">对应 <code>QUANTLAB_FOLD_WORKERS</code>。定长回看时各折同时训。这是请求值：同时回测开了多路时，运行时会按内存再降，避免 4 条滚动回测再各开 4 个训练进程把内存顶满。设 1 则一折接一折。</span>
+              </label>
+              <label>分层净值进程数
+                <input id="bucket-workers" type="number" min="0" max="256" placeholder="留空=自动">
+                <span class="field-help">对应 <code>QUANTLAB_BUCKET_WORKERS</code>。市值、换手各 5 档会再跑一遍同样 Top N 仓位。进程池每开一个进程都要再装一整份行情表。16GB 请设 1；内存不够时即使用户填 4 或 10，运行时也会降到能放下的份数。设 1 则十档串行。</span>
+              </label>
+              <label>分层净值并行方式
+                <select id="bucket-pool">
+                  <option value="process">进程池（默认，能用上多核）</option>
+                  <option value="thread">线程池（更省内存）</option>
+                </select>
+                <span class="field-help">对应 <code>QUANTLAB_BUCKET_POOL</code>。16GB 机器用进程池很容易把内存撑爆；若一定要并行分层，改线程池更省内存。一般保持进程池并设进程数为 1。</span>
+              </label>
+            </div>
+            <div class="settings-actions">
+              <button type="submit">保存运算资源</button>
+            </div>
+          </form>
+          <p id="compute-saved" class="state"></p>
+        </section>
+        <section class="card">
+          <h3>新草稿默认回测参数</h3>
+          <form id="settings-form">
+            <div class="settings-fields">
+              <label>Top N <input id="top-n" type="number" min="1" max="1000"></label>
+              <label>调仓间隔（交易日） <input id="rebalance-days" type="number" min="1"></label>
+              <label>初始资金 <input id="capital" type="number" min="0"></label>
+              <label>基准 <input id="benchmark"></label>
+            </div>
+            <div class="settings-actions">
+              <button type="submit">保存设置</button>
+              <button id="reset" type="button">恢复默认值</button>
+            </div>
+          </form>
+          <p id="saved" class="state"></p>
+        </section>
+      </main>
+    </div>
+    <script src="/assets/shared/dom.js"></script>
+    <script src="/assets/shared/fetch.js"></script>
+    <script src="/assets/settings.js?v=20261002admission3"></script>
+    <script src="/assets/nav.js?v=20260930nojobs"></script>
+  </body>
+</html>
